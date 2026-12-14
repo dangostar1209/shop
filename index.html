@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#f7f5ef">
+    <title>바람상점 | 매일 곁에 두고 싶은 물건</title>
+    <link rel="stylesheet" href="./style.css">
+    <script type="module" src="./app.js"></script>
+  </head>
+  <body>
+    <header class="site-header">
+      <a class="brand" href="./" aria-label="바람상점 홈">바람상점<span class="brand-dot">.</span></a>
+      <p class="header-note">작은 물건이 건네는 기분 좋은 바람</p>
+    </header>
+
+    <main>
+      <section class="hero">
+        <p class="eyebrow">GOODS FOR A GOOD DAY</p>
+        <h1>바람상점</h1>
+        <p class="hero-copy">매일의 순간을 조금 더 다정하게,<br>오래 곁에 두고 싶은 물건을 만나 보세요.</p>
+        <a class="scroll-link" href="#products">상품 둘러보기 <span aria-hidden="true">↓</span></a>
+      </section>
+
+      <section class="products-section" id="products" aria-labelledby="products-title">
+        <div class="section-heading">
+          <div>
+            <p class="eyebrow">PICKED FOR YOU</p>
+            <h2 id="products-title">오늘의 물건</h2>
+          </div>
+          <p class="section-note">일상에 바람을 더하는 세 가지</p>
+        </div>
+        <p class="status-message" id="status" role="status">상품을 불러오는 중입니다.</p>
+        <div class="product-grid" id="product-list" aria-live="polite"></div>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <a class="brand footer-brand" href="./">바람상점<span class="brand-dot">.</span></a>
+      <p>좋은 물건과 함께, 가벼운 하루를.</p>
+    </footer>
+  </body>
+</html>
