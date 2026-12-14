@@ -4,17 +4,17 @@ const formatPrice = new Intl.NumberFormat("ko-KR");
 
 const productStyles = {
   P01: {
-    image: "./images/mug.png",
+    image: "./images/products/mug.png",
     className: "mug",
     description: "머그컵 사진",
   },
   P02: {
-    image: "./images/pouch.png",
+    image: "./images/products/pouch.png",
     className: "bag",
     description: "파우치 사진",
   },
   P03: {
-    image: "./images/notebook.png",
+    image: "./images/products/notebook.png",
     className: "notebook",
     description: "노트 사진",
   },
