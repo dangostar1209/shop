@@ -2,13 +2,14 @@ import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import test from "node:test";
 import vm from "node:vm";
+import { addItem, removeItem, setQuantity } from "./cart.js";
 import { filterProducts } from "./search.js";
 
 const appSource = await readFile(new URL("./app.js", import.meta.url), "utf8");
 const appLogic = appSource
-  .replace(/^import \{ filterProducts \} from "\.\/search\.js";\r?\n/m, "")
+  .replace(/^import \{[^}]+\} from "\.\/(?:cart|search)\.js";\r?\n/gm, "")
   .replace(/\nshowProducts\(\);\s*$/, "");
-assert.notEqual(appLogic, appSource, "expected the app bootstrap and import");
+assert.notEqual(appLogic, appSource, "expected the app bootstrap and imports");
 
 class MockElement {
   constructor(tagName) {
@@ -46,11 +47,15 @@ async function loadProducts(response) {
   const message = new MockElement("p");
   const search = new MockElement("input");
   const reset = new MockElement("button");
+  const cart = new MockElement("ul");
+  const summary = new MockElement("p");
   const elements = {
     "#products": products,
     "#message": message,
     "#search": search,
     "#reset": reset,
+    "#cart": cart,
+    "#summary": summary,
   };
   const context = {
     document: {
@@ -67,7 +72,11 @@ async function loadProducts(response) {
       }
       return response;
     },
+    addItem,
+    removeItem,
+    setQuantity,
     filterProducts,
+    RangeError,
     Intl,
     console: { error() {} },
   };
@@ -76,7 +85,7 @@ async function loadProducts(response) {
   vm.runInContext(appLogic, context);
   await context.showProducts();
 
-  return { products, message, search, reset };
+  return { products, message, search, reset, cart, summary };
 }
 
 test("불러온 상품을 표시하고 상품명 담기 버튼을 만든다", async () => {
@@ -179,4 +188,69 @@ test("검색 초기화 버튼으로 원본 상품 전체를 다시 표시한다"
   assert.equal(search.value, "");
   assert.equal(message.textContent, "");
   assert.equal(products.children.length, 2);
+});
+
+test("상품 담기 버튼은 상품 정보를 표시하고 수량을 더한다", async () => {
+  const { products, message, cart, summary } = await loadProducts({
+    ok: true,
+    json: async () => [
+      { id: "P01", name: "머그컵", price: 12000 },
+      { id: "P02", name: "파우치", price: 18000 },
+    ],
+  });
+  const addButton = products.children[0].children[0].children[2];
+
+  addButton.dispatch("click");
+  assert.equal(cart.children.length, 1);
+  assert.equal(cart.children[0].children[0].textContent, "머그컵");
+  assert.equal(cart.children[0].children[1].textContent, "12,000원");
+  assert.equal(cart.children[0].children[2].textContent, "머그컵 수량");
+  assert.equal(cart.children[0].children[3].value, "1");
+  assert.equal(cart.children[0].children[4].textContent, "머그컵 삭제");
+  assert.equal(summary.textContent, "");
+
+  addButton.dispatch("click");
+  assert.equal(cart.children.length, 1);
+  assert.equal(cart.children[0].children[3].value, "2");
+  assert.equal(message.textContent, "");
+});
+
+test("수량 입력을 숫자로 변경하고 삭제하면 빈 장바구니를 안내한다", async () => {
+  const { products, cart, summary } = await loadProducts({
+    ok: true,
+    json: async () => [{ id: "P01", name: "머그컵", price: 12000 }],
+  });
+
+  products.children[0].children[0].children[2].dispatch("click");
+  const quantityInput = cart.children[0].children[3];
+  quantityInput.value = "3";
+  quantityInput.dispatch("change");
+  assert.equal(cart.children[0].children[3].value, "3");
+
+  cart.children[0].children[4].dispatch("click");
+  assert.equal(cart.children.length, 0);
+  assert.equal(summary.textContent, "장바구니가 비어 있습니다.");
+});
+
+test("허용되지 않는 수량은 상태를 유지하고 안내한다", async () => {
+  const { products, message, cart } = await loadProducts({
+    ok: true,
+    json: async () => [{ id: "P01", name: "머그컵", price: 12000 }],
+  });
+  const addButton = products.children[0].children[0].children[2];
+
+  addButton.dispatch("click");
+  const quantityInput = cart.children[0].children[3];
+  quantityInput.value = "-1";
+  quantityInput.dispatch("change");
+
+  assert.equal(
+    message.textContent,
+    "허용되지 않는 수량: -1 (1~99 사이의 정수만 입력할 수 있습니다)",
+  );
+  assert.equal(cart.children.length, 1);
+
+  addButton.dispatch("click");
+  assert.equal(cart.children[0].children[3].value, "2");
+  assert.equal(message.textContent, "");
 });
