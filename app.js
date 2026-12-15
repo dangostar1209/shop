@@ -1,5 +1,5 @@
-const productList = document.querySelector("#product-list");
-const statusMessage = document.querySelector("#status");
+const productList = document.querySelector("#products");
+const statusMessage = document.querySelector("#message");
 const formatPrice = new Intl.NumberFormat("ko-KR");
 
 const productStyles = {
@@ -59,33 +59,48 @@ function createProductCard(product) {
   price.className = "product-price";
   price.textContent = `${formatPrice.format(product.price)}원`;
 
+  const addButton = document.createElement("button");
+  addButton.type = "button";
+  addButton.textContent = `${product.name} 담기`;
+
   details.append(id, name);
   meta.append(details, price);
-  card.append(artwork, meta);
+  card.append(artwork, meta, addButton);
 
-  return card;
+  const item = document.createElement("li");
+  item.append(card);
+  return item;
 }
 
 async function showProducts() {
   try {
     const response = await fetch("./products.json");
     if (!response.ok) {
-      throw new Error(`상품 목록을 불러오지 못했습니다. (${response.status})`);
+      statusMessage.textContent =
+        `상품 데이터를 불러오지 못했습니다. (HTTP ${response.status})`;
+      return;
     }
 
     const products = await response.json();
     if (!Array.isArray(products)) {
-      throw new Error("상품 목록 형식이 올바르지 않습니다.");
+      statusMessage.textContent = "상품 데이터 형식이 올바르지 않습니다.";
+      return;
     }
 
-    productList.replaceChildren(...products.map(createProductCard));
-    statusMessage.textContent = products.length
+    const validProducts = products.filter(
+      (product) =>
+        product &&
+        Number.isInteger(product.price) &&
+        product.price >= 0,
+    );
+
+    productList.replaceChildren(...validProducts.map(createProductCard));
+    statusMessage.textContent = validProducts.length
       ? ""
-      : "아직 등록된 상품이 없습니다.";
+      : "등록된 상품이 없습니다.";
   } catch (error) {
     console.error("상품을 불러오는 중 문제가 생겼습니다.", error);
-    statusMessage.textContent =
-      "상품을 불러오지 못했어요. 페이지를 다시 열어 주세요.";
+    statusMessage.textContent = "상품 데이터를 불러오지 못했습니다.";
   }
 }
 

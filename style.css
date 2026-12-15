@@ -157,10 +157,13 @@ a {
   display: none;
 }
 
-.product-grid {
+.products {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 24px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
 }
 
 .product-card {
@@ -229,6 +232,17 @@ a {
   font-weight: 600;
 }
 
+.product-card button {
+  margin: 12px 2px 0;
+  padding: 8px 12px;
+  border: 1px solid currentColor;
+  border-radius: 3px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+
 .site-footer {
   display: flex;
   min-height: 100px;
@@ -279,7 +293,7 @@ a {
     gap: 8px;
   }
 
-  .product-grid {
+  .products {
     grid-template-columns: 1fr;
     gap: 30px;
   }
