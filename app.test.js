@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import test from "node:test";
 import vm from "node:vm";
-import { addItem, removeItem, setQuantity } from "./cart.js";
+import { addItem, removeItem, setQuantity, summarize } from "./cart.js";
 import { filterProducts } from "./search.js";
 
 const appSource = await readFile(new URL("./app.js", import.meta.url), "utf8");
@@ -75,6 +75,7 @@ async function loadProducts(response) {
     addItem,
     removeItem,
     setQuantity,
+    summarize,
     filterProducts,
     RangeError,
     Intl,
@@ -207,12 +208,42 @@ test("상품 담기 버튼은 상품 정보를 표시하고 수량을 더한다"
   assert.equal(cart.children[0].children[2].textContent, "머그컵 수량");
   assert.equal(cart.children[0].children[3].value, "1");
   assert.equal(cart.children[0].children[4].textContent, "머그컵 삭제");
-  assert.equal(summary.textContent, "");
+  assert.equal(
+    summary.textContent,
+    "소계 12,000원 · 배송비 3,000원 · 합계 15,000원",
+  );
 
   addButton.dispatch("click");
   assert.equal(cart.children.length, 1);
   assert.equal(cart.children[0].children[3].value, "2");
+  assert.equal(
+    summary.textContent,
+    "소계 24,000원 · 배송비 3,000원 · 합계 27,000원",
+  );
   assert.equal(message.textContent, "");
+});
+
+test("장바구니 합계는 배송비 기준에 따라 요약한다", async () => {
+  const { products, summary } = await loadProducts({
+    ok: true,
+    json: async () => [
+      { id: "P01", name: "머그컵", price: 12000 },
+      { id: "P02", name: "파우치", price: 17000 },
+    ],
+  });
+
+  products.children[0].children[0].children[2].dispatch("click");
+  products.children[1].children[0].children[2].dispatch("click");
+  assert.equal(
+    summary.textContent,
+    "소계 29,000원 · 배송비 3,000원 · 합계 32,000원",
+  );
+
+  products.children[0].children[0].children[2].dispatch("click");
+  assert.equal(
+    summary.textContent,
+    "소계 41,000원 · 배송비 0원 · 합계 41,000원",
+  );
 });
 
 test("수량 입력을 숫자로 변경하고 삭제하면 빈 장바구니를 안내한다", async () => {
