@@ -58,6 +58,7 @@ test('합계는 장바구니가 아니라 기준 상품 가격으로 계산', ()
 test('배송비 경계: 29,999원은 유료, 30,000원은 무료', () => {
   assert.equal(shippingFee(29999), 3000);
   assert.equal(shippingFee(30000), 0);
+  assert.equal(shippingFee(30001), 0);
 });
 
 test('예제 주문: 머그컵 2개 + 노트 1개는 배송비 3,000원, 합계 32,000원', () => {
