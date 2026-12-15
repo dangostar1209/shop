@@ -159,11 +159,17 @@ a {
 
 .products {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 24px;
   margin: 0;
   padding: 0;
   list-style: none;
+}
+
+@media (min-width: 800px) {
+  .products {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
 }
 
 .product-card {
@@ -233,6 +239,7 @@ a {
 }
 
 .product-card button {
+  min-height: 44px;
   margin: 12px 2px 0;
   padding: 8px 12px;
   border: 1px solid currentColor;
@@ -241,6 +248,11 @@ a {
   color: inherit;
   font: inherit;
   cursor: pointer;
+}
+
+.product-card button:focus-visible {
+  outline: 3px solid #1a56db;
+  outline-offset: 2px;
 }
 
 .site-footer {
@@ -294,7 +306,6 @@ a {
   }
 
   .products {
-    grid-template-columns: 1fr;
     gap: 30px;
   }
 
