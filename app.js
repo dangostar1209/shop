@@ -1,4 +1,11 @@
-import { addItem, removeItem, setQuantity, summarize } from "./cart.js";
+import {
+  MAX_QTY,
+  MIN_QTY,
+  addItem,
+  removeItem,
+  setQuantity,
+  summarize,
+} from "./cart.js";
 import { filterProducts } from "./search.js";
 
 const productList = document.querySelector("#products");
@@ -107,8 +114,11 @@ function createCartLine(item) {
   quantityInput.step = "1";
   quantityInput.value = String(item.quantity);
   quantityInput.addEventListener("change", () => {
+    const enteredQuantity = Number(quantityInput.value);
+    const quantity = Math.min(MAX_QTY, Math.max(MIN_QTY, enteredQuantity));
+    quantityInput.value = String(quantity);
     update(() =>
-      setQuantity(state.cart, item.productId, Number(quantityInput.value)),
+      setQuantity(state.cart, item.productId, quantity),
     );
   });
 

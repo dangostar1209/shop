@@ -2,7 +2,14 @@ import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import test from "node:test";
 import vm from "node:vm";
-import { addItem, removeItem, setQuantity, summarize } from "./cart.js";
+import {
+  MAX_QTY,
+  MIN_QTY,
+  addItem,
+  removeItem,
+  setQuantity,
+  summarize,
+} from "./cart.js";
 import { filterProducts } from "./search.js";
 
 const appSource = await readFile(new URL("./app.js", import.meta.url), "utf8");
@@ -76,6 +83,8 @@ async function loadProducts(response) {
     removeItem,
     setQuantity,
     summarize,
+    MAX_QTY,
+    MIN_QTY,
     filterProducts,
     RangeError,
     Intl,
@@ -263,25 +272,43 @@ test("수량 입력을 숫자로 변경하고 삭제하면 빈 장바구니를 �
   assert.equal(summary.textContent, "장바구니가 비어 있습니다.");
 });
 
-test("허용되지 않는 수량은 상태를 유지하고 안내한다", async () => {
+test("수량을 1~99 사이로 보정한다", async () => {
   const { products, message, cart } = await loadProducts({
     ok: true,
     json: async () => [{ id: "P01", name: "머그컵", price: 12000 }],
   });
-  const addButton = products.children[0].children[0].children[2];
 
-  addButton.dispatch("click");
-  const quantityInput = cart.children[0].children[3];
-  quantityInput.value = "-1";
-  quantityInput.dispatch("change");
+  products.children[0].children[0].children[2].dispatch("click");
+  cart.children[0].children[3].value = "-1";
+  cart.children[0].children[3].dispatch("change");
+
+  assert.equal(cart.children[0].children[3].value, "1");
+  assert.equal(message.textContent, "");
+
+  cart.children[0].children[3].value = "100";
+  cart.children[0].children[3].dispatch("change");
+
+  assert.equal(cart.children[0].children[3].value, "99");
+  assert.equal(message.textContent, "");
+});
+
+test("정수가 아닌 수량은 장바구니 상태를 유지하고 안내한다", async () => {
+  const { products, message, cart } = await loadProducts({
+    ok: true,
+    json: async () => [{ id: "P01", name: "머그컵", price: 12000 }],
+  });
+
+  products.children[0].children[0].children[2].dispatch("click");
+  cart.children[0].children[3].value = "1.5";
+  cart.children[0].children[3].dispatch("change");
 
   assert.equal(
     message.textContent,
-    "허용되지 않는 수량: -1 (1~99 사이의 정수만 입력할 수 있습니다)",
+    "허용되지 않는 수량: 1.5 (1~99 사이의 정수만 입력할 수 있습니다)",
   );
-  assert.equal(cart.children.length, 1);
+  assert.equal(cart.children[0].children[3].value, "1.5");
 
-  addButton.dispatch("click");
+  products.children[0].children[0].children[2].dispatch("click");
   assert.equal(cart.children[0].children[3].value, "2");
   assert.equal(message.textContent, "");
 });
