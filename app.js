@@ -11,6 +11,7 @@ import { loadCart, saveCart } from "./storage.js";
 
 const productList = document.querySelector("#products");
 const statusMessage = document.querySelector("#message");
+const productCount = document.querySelector("#count");
 const searchInput = document.querySelector("#search");
 const resetButton = document.querySelector("#reset");
 const cartList = document.querySelector("#cart");
@@ -207,6 +208,9 @@ async function showProducts() {
 
     const renderProducts = (productsToRender) => {
       productList.replaceChildren(...productsToRender.map(createProductCard));
+      if (productCount) {
+        productCount.textContent = `상품 ${productsToRender.length}개`;
+      }
     };
 
     renderProducts(originalProducts);
