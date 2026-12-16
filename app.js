@@ -7,6 +7,7 @@ import {
   summarize,
 } from "./cart.js";
 import { filterProducts } from "./search.js";
+import { loadCart, saveCart } from "./storage.js";
 
 const productList = document.querySelector("#products");
 const statusMessage = document.querySelector("#message");
@@ -159,7 +160,17 @@ function update(change) {
     return;
   }
 
-  statusMessage.textContent = "";
+  let saveFailed = false;
+  try {
+    saveCart(localStorage, state.cart);
+  } catch (error) {
+    console.error("장바구니를 저장하는 중 문제가 생겼습니다.", error);
+    saveFailed = true;
+  }
+
+  statusMessage.textContent = saveFailed
+    ? "장바구니를 저장하지 못했습니다."
+    : "";
   renderCart();
 }
 
@@ -190,14 +201,18 @@ async function showProducts() {
       productCatalog.set(product.id, product);
     }
 
+    const restored = loadCart(localStorage, originalProducts);
+    state.cart = restored.cart;
+    renderCart();
+
     const renderProducts = (productsToRender) => {
       productList.replaceChildren(...productsToRender.map(createProductCard));
     };
 
     renderProducts(originalProducts);
-    statusMessage.textContent = originalProducts.length
-      ? ""
-      : "등록된 상품이 없습니다.";
+    statusMessage.textContent =
+      restored.warning ??
+      (originalProducts.length ? "" : "등록된 상품이 없습니다.");
 
     searchInput.addEventListener("input", () => {
       const matchingProducts = filterProducts(

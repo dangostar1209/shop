@@ -11,10 +11,14 @@ import {
   summarize,
 } from "./cart.js";
 import { filterProducts } from "./search.js";
+import { loadCart, saveCart } from "./storage.js";
 
 const appSource = await readFile(new URL("./app.js", import.meta.url), "utf8");
 const appLogic = appSource
-  .replace(/^import \{[^}]+\} from "\.\/(?:cart|search)\.js";\r?\n/gm, "")
+  .replace(
+    /^import \{[^}]+\} from "\.\/(?:cart|search|storage)\.js";\r?\n/gm,
+    "",
+  )
   .replace(/\nshowProducts\(\);\s*$/, "");
 assert.notEqual(appLogic, appSource, "expected the app bootstrap and imports");
 
@@ -49,13 +53,25 @@ class MockElement {
   }
 }
 
-async function loadProducts(response) {
+async function loadProducts(response, storedCart) {
   const products = new MockElement("ul");
   const message = new MockElement("p");
   const search = new MockElement("input");
   const reset = new MockElement("button");
   const cart = new MockElement("ul");
   const summary = new MockElement("p");
+  const storage = new Map();
+  if (storedCart !== undefined) {
+    storage.set("baram-cart", storedCart);
+  }
+  const localStorage = {
+    getItem(key) {
+      return storage.has(key) ? storage.get(key) : null;
+    },
+    setItem(key, value) {
+      storage.set(key, value);
+    },
+  };
   const elements = {
     "#products": products,
     "#message": message,
@@ -86,6 +102,9 @@ async function loadProducts(response) {
     MAX_QTY,
     MIN_QTY,
     filterProducts,
+    loadCart,
+    saveCart,
+    localStorage,
     RangeError,
     Intl,
     console: { error() {} },
@@ -95,7 +114,7 @@ async function loadProducts(response) {
   vm.runInContext(appLogic, context);
   await context.showProducts();
 
-  return { products, message, search, reset, cart, summary };
+  return { products, message, search, reset, cart, summary, storage };
 }
 
 test("불러온 상품을 표시하고 상품명 담기 버튼을 만든다", async () => {
@@ -201,7 +220,7 @@ test("검색 초기화 버튼으로 원본 상품 전체를 다시 표시한다"
 });
 
 test("상품 담기 버튼은 상품 정보를 표시하고 수량을 더한다", async () => {
-  const { products, message, cart, summary } = await loadProducts({
+  const { products, message, cart, summary, storage } = await loadProducts({
     ok: true,
     json: async () => [
       { id: "P01", name: "머그컵", price: 12000 },
@@ -210,7 +229,11 @@ test("상품 담기 버튼은 상품 정보를 표시하고 수량을 더한다"
   });
   const addButton = products.children[0].children[0].children[2];
 
+  assert.equal(storage.has("baram-cart"), false);
   addButton.dispatch("click");
+  assert.deepEqual(JSON.parse(storage.get("baram-cart")), [
+    { productId: "P01", quantity: 1 },
+  ]);
   assert.equal(cart.children.length, 1);
   assert.equal(cart.children[0].children[0].textContent, "머그컵");
   assert.equal(cart.children[0].children[1].textContent, "12,000원");
@@ -230,6 +253,27 @@ test("상품 담기 버튼은 상품 정보를 표시하고 수량을 더한다"
     "소계 24,000원 · 배송비 3,000원 · 합계 27,000원",
   );
   assert.equal(message.textContent, "");
+});
+
+test("상품을 불러온 뒤 저장된 장바구니를 복원한다", async () => {
+  const { message, cart, summary } = await loadProducts(
+    {
+      ok: true,
+      json: async () => [{ id: "P01", name: "머그컵", price: 12000 }],
+    },
+    JSON.stringify([
+      { productId: "P01", quantity: 2 },
+      { productId: "P02", quantity: 1 },
+    ]),
+  );
+
+  assert.equal(cart.children.length, 1);
+  assert.equal(cart.children[0].children[3].value, "2");
+  assert.equal(
+    summary.textContent,
+    "소계 24,000원 · 배송비 3,000원 · 합계 27,000원",
+  );
+  assert.equal(message.textContent, "일부 항목이 올바르지 않아 제외했습니다.");
 });
 
 test("장바구니 합계는 배송비 기준에 따라 요약한다", async () => {
@@ -293,7 +337,7 @@ test("수량을 1~99 사이로 보정한다", async () => {
 });
 
 test("정수가 아닌 수량은 장바구니 상태를 유지하고 안내한다", async () => {
-  const { products, message, cart } = await loadProducts({
+  const { products, message, cart, storage } = await loadProducts({
     ok: true,
     json: async () => [{ id: "P01", name: "머그컵", price: 12000 }],
   });
@@ -307,6 +351,9 @@ test("정수가 아닌 수량은 장바구니 상태를 유지하고 안내한�
     "허용되지 않는 수량: 1.5 (1~99 사이의 정수만 입력할 수 있습니다)",
   );
   assert.equal(cart.children[0].children[3].value, "1.5");
+  assert.deepEqual(JSON.parse(storage.get("baram-cart")), [
+    { productId: "P01", quantity: 1 },
+  ]);
 
   products.children[0].children[0].children[2].dispatch("click");
   assert.equal(cart.children[0].children[3].value, "2");
