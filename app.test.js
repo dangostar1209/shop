@@ -316,46 +316,65 @@ test("수량 입력을 숫자로 변경하고 삭제하면 빈 장바구니를 �
   assert.equal(summary.textContent, "장바구니가 비어 있습니다.");
 });
 
-test("수량을 1~99 사이로 보정한다", async () => {
-  const { products, message, cart } = await loadProducts({
+test("실습용 장애: 소수는 버림 처리되고 빈 수량은 새로고침 후 제외된다", async () => {
+  const response = {
     ok: true,
-    json: async () => [{ id: "P01", name: "머그컵", price: 12000 }],
-  });
+    json: async () => [
+      { id: "P01", name: "머그컵", price: 12000 },
+      { id: "P03", name: "노트", price: 5000 },
+    ],
+  };
+  const { products, message, cart, summary, storage } =
+    await loadProducts(response);
 
   products.children[0].children[0].children[2].dispatch("click");
-  cart.children[0].children[3].value = "-1";
-  cart.children[0].children[3].dispatch("change");
-
-  assert.equal(cart.children[0].children[3].value, "1");
-  assert.equal(message.textContent, "");
-
-  cart.children[0].children[3].value = "100";
-  cart.children[0].children[3].dispatch("change");
-
-  assert.equal(cart.children[0].children[3].value, "99");
-  assert.equal(message.textContent, "");
-});
-
-test("정수가 아닌 수량은 장바구니 상태를 유지하고 안내한다", async () => {
-  const { products, message, cart, storage } = await loadProducts({
-    ok: true,
-    json: async () => [{ id: "P01", name: "머그컵", price: 12000 }],
-  });
-
   products.children[0].children[0].children[2].dispatch("click");
-  cart.children[0].children[3].value = "1.5";
-  cart.children[0].children[3].dispatch("change");
-
+  products.children[1].children[0].children[2].dispatch("click");
   assert.equal(
-    message.textContent,
-    "허용되지 않는 수량: 1.5 (1~99 사이의 정수만 입력할 수 있습니다)",
+    summary.textContent,
+    "소계 29,000원 · 배송비 3,000원 · 합계 32,000원",
   );
+
+  let quantityInput = cart.children[0].children[3];
+  quantityInput.value = "1.5";
+  quantityInput.dispatch("change");
   assert.equal(cart.children[0].children[3].value, "1");
+  assert.equal(
+    summary.textContent,
+    "소계 17,000원 · 배송비 3,000원 · 합계 20,000원",
+  );
+  assert.equal(message.textContent, "");
+
+  quantityInput = cart.children[0].children[3];
+  quantityInput.value = "2";
+  quantityInput.dispatch("change");
+  assert.equal(
+    summary.textContent,
+    "소계 29,000원 · 배송비 3,000원 · 합계 32,000원",
+  );
+
+  quantityInput = cart.children[0].children[3];
+  quantityInput.value = "";
+  assert.throws(() => quantityInput.dispatch("change"), /허용되지 않는 수량/);
+  assert.equal(quantityInput.value, "");
+  assert.equal(
+    summary.textContent,
+    "소계 29,000원 · 배송비 3,000원 · 합계 32,000원",
+  );
   assert.deepEqual(JSON.parse(storage.get("baram-cart")), [
-    { productId: "P01", quantity: 1 },
+    { productId: "P01", quantity: null },
+    { productId: "P03", quantity: 1 },
   ]);
 
-  products.children[0].children[0].children[2].dispatch("click");
-  assert.equal(cart.children[0].children[3].value, "2");
-  assert.equal(message.textContent, "");
+  const restored = await loadProducts(response, storage.get("baram-cart"));
+  assert.equal(
+    restored.message.textContent,
+    "일부 항목이 올바르지 않아 제외했습니다.",
+  );
+  assert.equal(restored.cart.children.length, 1);
+  assert.equal(restored.cart.children[0].children[0].textContent, "노트");
+  assert.equal(
+    restored.summary.textContent,
+    "소계 5,000원 · 배송비 3,000원 · 합계 8,000원",
+  );
 });
