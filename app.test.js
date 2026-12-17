@@ -5,7 +5,6 @@ import vm from "node:vm";
 import {
   MAX_QTY,
   MIN_QTY,
-  addItem,
   removeItem,
   setQuantity,
   summarize,
@@ -103,7 +102,6 @@ async function loadProducts(response, storedCart) {
       }
       return response;
     },
-    addItem,
     removeItem,
     setQuantity,
     summarize,
@@ -134,20 +132,29 @@ async function loadProducts(response, storedCart) {
   };
 }
 
-test("불러온 상품을 표시하고 상품명 담기 버튼을 만든다", async () => {
+test("상품 카드에 바로 담기 버튼 대신 상품 상세 링크를 표시한다", async () => {
   const { products, message } = await loadProducts({
     ok: true,
     json: async () => [
       { id: "P01", name: "머그컵", price: 12000 },
-      { id: "P02", name: "무료 상품", price: 0 },
+      { id: "P02", name: "파우치", price: 18000 },
       { id: "P03", name: "잘못된 가격", price: 1.5 },
     ],
   });
 
   assert.equal(products.tagName, "ul");
   assert.equal(products.children.length, 2);
-  assert.equal(products.children[0].children[0].children[2].textContent, "머그컵 담기");
-  assert.equal(products.children[1].children[0].children[2].textContent, "무료 상품 담기");
+  for (const [index, productId] of ["P01", "P02"].entries()) {
+    const card = products.children[index].children[0];
+    assert.equal(card.children.length, 3);
+    assert.equal(card.children[0].href, `./product.html?id=${productId}`);
+    assert.equal(card.children[1].children[0].children[1].href, `./product.html?id=${productId}`);
+    assert.equal(
+      card.children.some((child) => child.tagName === "button" && child.textContent.includes("담기")),
+      false,
+    );
+    assert.equal(card.children[2].textContent, "♡ 찜하기");
+  }
   assert.equal(message.textContent, "");
 });
 
@@ -236,61 +243,6 @@ test("검색 초기화 버튼으로 원본 상품 전체를 다시 표시한다"
   assert.equal(products.children.length, 2);
 });
 
-test("상품 담기 버튼은 상품 정보를 표시하고 수량을 더한다", async () => {
-  const { products, message, cart, summary, storage } = await loadProducts({
-    ok: true,
-    json: async () => [
-      { id: "P01", name: "머그컵", price: 12000 },
-      { id: "P02", name: "파우치", price: 18000 },
-    ],
-  });
-  const addButton = products.children[0].children[0].children[2];
-
-  assert.equal(storage.has("baram-cart"), false);
-  addButton.dispatch("click");
-  assert.deepEqual(JSON.parse(storage.get("baram-cart")), [
-    { productId: "P01", quantity: 1 },
-  ]);
-  assert.equal(cart.children.length, 1);
-  assert.equal(cart.children[0].children[0].textContent, "머그컵");
-  assert.equal(cart.children[0].children[1].textContent, "12,000원");
-  assert.equal(cart.children[0].children[2].textContent, "머그컵 수량");
-  assert.equal(cart.children[0].children[3].value, "1");
-  assert.equal(cart.children[0].children[4].textContent, "머그컵 삭제");
-  assert.equal(
-    summary.textContent,
-    "소계 12,000원 · 배송비 3,000원 · 합계 15,000원",
-  );
-
-  addButton.dispatch("click");
-  assert.equal(cart.children.length, 1);
-  assert.equal(cart.children[0].children[3].value, "2");
-  assert.equal(
-    summary.textContent,
-    "소계 24,000원 · 배송비 3,000원 · 합계 27,000원",
-  );
-  assert.equal(message.textContent, "");
-});
-
-test("홈에서 상품을 바로 담으면 첫 번째 색상을 선택한다", async () => {
-  const { products, cart, storage } = await loadProducts({
-    ok: true,
-    json: async () => [{
-      id: "P01",
-      name: "머그컵",
-      price: 12000,
-      options: { color: ["아이보리", "화이트", "그레이"] },
-    }],
-  });
-
-  products.children[0].children[0].children[2].dispatch("click");
-
-  assert.deepEqual(JSON.parse(storage.get("baram-cart")), [
-    { productId: "P01", quantity: 1, color: "아이보리" },
-  ]);
-  assert.equal(cart.children[0].children[0].textContent, "머그컵 · 아이보리");
-});
-
 test("상품을 불러온 뒤 저장된 장바구니를 복원한다", async () => {
   const { message, cart, summary } = await loadProducts(
     {
@@ -313,22 +265,27 @@ test("상품을 불러온 뒤 저장된 장바구니를 복원한다", async () 
 });
 
 test("장바구니 합계는 배송비 기준에 따라 요약한다", async () => {
-  const { products, summary } = await loadProducts({
-    ok: true,
-    json: async () => [
-      { id: "P01", name: "머그컵", price: 12000 },
-      { id: "P02", name: "파우치", price: 17000 },
-    ],
-  });
+  const { cart, summary } = await loadProducts(
+    {
+      ok: true,
+      json: async () => [
+        { id: "P01", name: "머그컵", price: 12000 },
+        { id: "P02", name: "파우치", price: 17000 },
+      ],
+    },
+    JSON.stringify([
+      { productId: "P01", quantity: 1 },
+      { productId: "P02", quantity: 1 },
+    ]),
+  );
 
-  products.children[0].children[0].children[2].dispatch("click");
-  products.children[1].children[0].children[2].dispatch("click");
   assert.equal(
     summary.textContent,
     "소계 29,000원 · 배송비 3,000원 · 합계 32,000원",
   );
 
-  products.children[0].children[0].children[2].dispatch("click");
+  cart.children[0].children[3].value = "2";
+  cart.children[0].children[3].dispatch("change");
   assert.equal(
     summary.textContent,
     "소계 41,000원 · 배송비 0원 · 합계 41,000원",
@@ -336,12 +293,14 @@ test("장바구니 합계는 배송비 기준에 따라 요약한다", async () 
 });
 
 test("수량 입력을 숫자로 변경하고 삭제하면 빈 장바구니를 안내한다", async () => {
-  const { products, cart, summary } = await loadProducts({
-    ok: true,
-    json: async () => [{ id: "P01", name: "머그컵", price: 12000 }],
-  });
+  const { cart, summary } = await loadProducts(
+    {
+      ok: true,
+      json: async () => [{ id: "P01", name: "머그컵", price: 12000 }],
+    },
+    JSON.stringify([{ productId: "P01", quantity: 1 }]),
+  );
 
-  products.children[0].children[0].children[2].dispatch("click");
   const quantityInput = cart.children[0].children[3];
   quantityInput.value = "3";
   quantityInput.dispatch("change");
@@ -353,14 +312,17 @@ test("수량 입력을 숫자로 변경하고 삭제하면 빈 장바구니를 �
 });
 
 test("장바구니가 비었을 때 숨기고 상품이 있으면 주문 링크를 보여준다", async () => {
-  const { products, cart, cartActions } = await loadProducts({
+  const response = {
     ok: true,
     json: async () => [{ id: "P01", name: "머그컵", price: 12000 }],
-  });
+  };
+  const emptyCart = await loadProducts(response);
+  assert.equal(emptyCart.cartActions.children.length, 0);
 
-  assert.equal(cartActions.children.length, 0);
-
-  products.children[0].children[0].children[2].dispatch("click");
+  const { cart, cartActions } = await loadProducts(
+    response,
+    JSON.stringify([{ productId: "P01", quantity: 1 }]),
+  );
   assert.equal(cartActions.children.length, 1);
   assert.equal(cartActions.children[0].textContent, "주문하기");
   assert.equal(cartActions.children[0].href, "./checkout.html");
@@ -370,12 +332,14 @@ test("장바구니가 비었을 때 숨기고 상품이 있으면 주문 링크�
 });
 
 test("수량을 1~99 사이로 보정한다", async () => {
-  const { products, message, cart } = await loadProducts({
-    ok: true,
-    json: async () => [{ id: "P01", name: "머그컵", price: 12000 }],
-  });
+  const { message, cart } = await loadProducts(
+    {
+      ok: true,
+      json: async () => [{ id: "P01", name: "머그컵", price: 12000 }],
+    },
+    JSON.stringify([{ productId: "P01", quantity: 1 }]),
+  );
 
-  products.children[0].children[0].children[2].dispatch("click");
   cart.children[0].children[3].value = "-1";
   cart.children[0].children[3].dispatch("change");
 

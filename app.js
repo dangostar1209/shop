@@ -1,7 +1,6 @@
 import {
   MAX_QTY,
   MIN_QTY,
-  addItem,
   removeItem,
   setQuantity,
   summarize,
@@ -90,13 +89,6 @@ function createProductCard(product) {
   price.className = "product-price";
   price.textContent = `${formatPrice.format(product.price)}원`;
 
-  const addButton = document.createElement("button");
-  addButton.type = "button";
-  addButton.textContent = `${product.name} 담기`;
-  addButton.addEventListener("click", () => {
-    update(() => addItem(state.cart, product.id, 1, product.options?.color?.[0]));
-  });
-
   const favoriteButton = document.createElement("button");
   favoriteButton.type = "button";
   favoriteButton.className = "favorite-toggle";
@@ -140,7 +132,7 @@ function createProductCard(product) {
 
   details.append(id, nameLink);
   meta.append(details, price);
-  card.append(artworkLink, meta, addButton, favoriteButton);
+  card.append(artworkLink, meta, favoriteButton);
 
   const item = document.createElement("li");
   item.append(card);
