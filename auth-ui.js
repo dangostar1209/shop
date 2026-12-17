@@ -1,3 +1,5 @@
+import { apiFetch } from "./api.js";
+
 const nav = document.querySelector("[data-site-nav]");
 
 if (nav) {
@@ -7,7 +9,7 @@ if (nav) {
   const logoutButton = nav.querySelector("[data-logout]");
 
   try {
-    const response = await fetch("/api/auth/me");
+    const response = await apiFetch("/api/auth/me");
     if (response.ok) {
       const { user } = await response.json();
       for (const link of guestLinks) {
@@ -29,7 +31,7 @@ if (nav) {
   logoutButton.addEventListener("click", async () => {
     logoutButton.disabled = true;
     try {
-      const response = await fetch("/api/auth/logout", { method: "POST" });
+      const response = await apiFetch("/api/auth/logout", { method: "POST" });
       if (!response.ok) {
         throw new Error(`로그아웃 실패 (HTTP ${response.status})`);
       }

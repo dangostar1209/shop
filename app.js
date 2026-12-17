@@ -6,6 +6,7 @@ import {
   setQuantity,
   summarize,
 } from "./cart.js";
+import { apiFetch } from "./api.js";
 import { filterProducts } from "./search.js";
 import { loadCart, saveCart } from "./storage.js";
 
@@ -112,8 +113,8 @@ function createProductCard(product) {
     try {
       const isFavorite = favoriteIds.has(product.id);
       const response = isFavorite
-        ? await fetch(`/api/favorites/${encodeURIComponent(product.id)}`, { method: "DELETE" })
-        : await fetch("/api/favorites", {
+        ? await apiFetch(`/api/favorites/${encodeURIComponent(product.id)}`, { method: "DELETE" })
+        : await apiFetch("/api/favorites", {
             method: "POST",
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify({ productId: product.id }),
@@ -275,12 +276,12 @@ async function showProducts() {
       productCatalog.set(product.id, product);
     }
 
-    const userResponse = await fetch("/api/auth/me");
+    const userResponse = await apiFetch("/api/auth/me");
     if (userResponse.ok) {
       const authResult = await userResponse.json();
       currentUser = authResult.user ?? null;
       if (currentUser) {
-        const favoritesResponse = await fetch("/api/favorites");
+        const favoritesResponse = await apiFetch("/api/favorites");
         if (favoritesResponse.ok) {
           const favoritesResult = await favoritesResponse.json();
           for (const favorite of favoritesResult.favorites ?? []) {

@@ -1,4 +1,5 @@
 import { addItem } from "./cart.js";
+import { apiFetch } from "./api.js";
 import { loadCart, saveCart } from "./storage.js";
 
 const message = document.querySelector("#product-message");
@@ -74,8 +75,8 @@ async function toggleFavorite() {
   favoriteButton.disabled = true;
   try {
     const response = isFavorite
-      ? await fetch(`/api/favorites/${encodeURIComponent(product.id)}`, { method: "DELETE" })
-      : await fetch("/api/favorites", {
+      ? await apiFetch(`/api/favorites/${encodeURIComponent(product.id)}`, { method: "DELETE" })
+      : await apiFetch("/api/favorites", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({ productId: product.id }),
@@ -140,7 +141,7 @@ function renderReviews(result) {
 }
 
 async function loadReviews() {
-  const response = await fetch(`/api/reviews?productId=${encodeURIComponent(product.id)}`);
+  const response = await apiFetch(`/api/reviews?productId=${encodeURIComponent(product.id)}`);
   const result = await response.json();
   if (!response.ok) {
     throw new Error(result.error || "리뷰를 불러오지 못했습니다.");
@@ -157,7 +158,7 @@ async function showProduct() {
   try {
     const [productsResponse, userResponse] = await Promise.all([
       fetch("./products.json"),
-      fetch("/api/auth/me"),
+      apiFetch("/api/auth/me"),
     ]);
     if (!productsResponse.ok) {
       throw new Error("상품 정보를 불러오지 못했습니다.");
@@ -197,7 +198,7 @@ async function showProduct() {
     }
 
     if (loggedIn) {
-      const favoritesResponse = await fetch("/api/favorites");
+      const favoritesResponse = await apiFetch("/api/favorites");
       if (favoritesResponse.ok) {
         const favoritesResult = await favoritesResponse.json();
         isFavorite = favoritesResult.favorites.some((item) => item.id === product.id);
@@ -226,7 +227,7 @@ reviewForm.addEventListener("submit", async (event) => {
   submitButton.disabled = true;
   reviewMessage.textContent = "리뷰를 등록하고 있습니다.";
   try {
-    const response = await fetch("/api/reviews", {
+    const response = await apiFetch("/api/reviews", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({

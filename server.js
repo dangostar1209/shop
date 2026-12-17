@@ -37,6 +37,7 @@ const PUBLIC_ASSETS = new Set([
   "login.js",
   "mypage.js",
   "auth-ui.js",
+  "api.js",
   "cart.js",
   "search.js",
   "storage.js",

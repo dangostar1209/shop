@@ -16,7 +16,7 @@ import { loadCart, saveCart } from "./storage.js";
 const appSource = await readFile(new URL("./app.js", import.meta.url), "utf8");
 const appLogic = appSource
   .replace(
-    /^import \{[^}]+\} from "\.\/(?:cart|search|storage)\.js";\r?\n/gm,
+    /^import \{[^}]+\} from "\.\/(?:api|cart|search|storage)\.js";\r?\n/gm,
     "",
   )
   .replace(/\nshowProducts\(\);\s*$/, "");
@@ -92,6 +92,12 @@ async function loadProducts(response, storedCart) {
       },
     },
     fetch: async () => {
+      if (response instanceof Error) {
+        throw response;
+      }
+      return response;
+    },
+    apiFetch: async () => {
       if (response instanceof Error) {
         throw response;
       }

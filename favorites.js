@@ -1,4 +1,5 @@
 import { addItem } from "./cart.js";
+import { apiFetch } from "./api.js";
 import { loadCart, saveCart } from "./storage.js";
 
 const list = document.querySelector("#favorites-list");
@@ -31,7 +32,7 @@ function addProductToCart(product) {
 
 async function loadFavorites() {
   try {
-    const response = await fetch("/api/favorites");
+    const response = await apiFetch("/api/favorites");
     if (response.status === 401) {
       showLoginPrompt();
       return;
@@ -74,7 +75,7 @@ async function loadFavorites() {
       removeButton.addEventListener("click", async () => {
         removeButton.disabled = true;
         try {
-          const removeResponse = await fetch(
+          const removeResponse = await apiFetch(
             `/api/favorites/${encodeURIComponent(product.id)}`,
             { method: "DELETE" },
           );

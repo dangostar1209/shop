@@ -1,3 +1,5 @@
+import { apiFetch } from "./api.js";
+
 const form = document.querySelector("#signup-form");
 const usernameInput = document.querySelector("#signup-username");
 const checkButton = document.querySelector("#check-username");
@@ -16,7 +18,7 @@ checkButton.addEventListener("click", async () => {
   usernameMessage.textContent = "아이디를 확인하고 있습니다.";
   checkButton.disabled = true;
   try {
-    const response = await fetch("/api/auth/check-username", {
+    const response = await apiFetch("/api/auth/check-username", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ username }),
@@ -52,7 +54,7 @@ form.addEventListener("submit", async (event) => {
   submitButton.disabled = true;
   message.textContent = "회원가입을 처리하고 있습니다.";
   try {
-    const response = await fetch("/api/auth/register", {
+    const response = await apiFetch("/api/auth/register", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ username, password }),

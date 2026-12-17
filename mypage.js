@@ -1,3 +1,5 @@
+import { apiFetch } from "./api.js";
+
 const accountMessage = document.querySelector("#account-message");
 const profileForm = document.querySelector("#profile-form");
 const profileMessage = document.querySelector("#profile-message");
@@ -110,7 +112,7 @@ function createReviewEditor(review, product) {
   deleteButton.addEventListener("click", async () => {
     deleteButton.disabled = true;
     try {
-      const response = await fetch(`/api/reviews/${review.id}`, { method: "DELETE" });
+      const response = await apiFetch(`/api/reviews/${review.id}`, { method: "DELETE" });
       const result = await response.json();
       if (!response.ok) {
         throw new Error(result.error || "리뷰를 삭제하지 못했습니다.");
@@ -125,7 +127,7 @@ function createReviewEditor(review, product) {
     event.preventDefault();
     saveButton.disabled = true;
     try {
-      const response = await fetch(`/api/reviews/${review.id}`, {
+      const response = await apiFetch(`/api/reviews/${review.id}`, {
         method: "PATCH",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
@@ -151,7 +153,7 @@ function createReviewEditor(review, product) {
 
 async function loadAccount() {
   try {
-    const response = await fetch("/api/account");
+    const response = await apiFetch("/api/account");
     if (response.status === 401) {
       window.location.assign("./login.html");
       return;
@@ -193,7 +195,7 @@ profileForm.addEventListener("submit", async (event) => {
   saveButton.disabled = true;
   profileMessage.textContent = "회원 정보를 저장하고 있습니다.";
   try {
-    const response = await fetch("/api/account", {
+    const response = await apiFetch("/api/account", {
       method: "PATCH",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
@@ -226,7 +228,7 @@ passwordForm.addEventListener("submit", async (event) => {
   saveButton.disabled = true;
   passwordMessage.textContent = "비밀번호를 변경하고 있습니다.";
   try {
-    const response = await fetch("/api/account/password", {
+    const response = await apiFetch("/api/account/password", {
       method: "PUT",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({

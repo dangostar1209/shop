@@ -1,3 +1,5 @@
+import { apiFetch } from "./api.js";
+
 const form = document.querySelector("#login-form");
 const message = document.querySelector("#login-message");
 const submitButton = form.querySelector('button[type="submit"]');
@@ -8,7 +10,7 @@ form.addEventListener("submit", async (event) => {
   message.textContent = "로그인하고 있습니다.";
 
   try {
-    const response = await fetch("/api/auth/login", {
+    const response = await apiFetch("/api/auth/login", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({

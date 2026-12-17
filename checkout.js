@@ -1,4 +1,5 @@
 import { summarize } from "./cart.js";
+import { apiFetch } from "./api.js";
 import { loadCart, STORAGE_KEY } from "./storage.js";
 
 const checkoutMessage = document.querySelector("#checkout-message");
@@ -124,7 +125,7 @@ orderForm.addEventListener("submit", async (event) => {
 
   try {
     const formData = new FormData(orderForm);
-    const response = await fetch("/api/orders", {
+    const response = await apiFetch("/api/orders", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
