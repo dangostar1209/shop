@@ -13,14 +13,21 @@ function assertValidQuantity(qty) {
   }
 }
 
-export function addItem(cart, productId, qty = MIN_QTY) {
+export function addItem(cart, productId, qty = MIN_QTY, color) {
   assertValidQuantity(qty);
 
   const existingIndex = cart.findIndex(
-    (item) => item.productId === productId,
+    (item) => item.productId === productId && item.color === color,
   );
   if (existingIndex === -1) {
-    return [...cart, { productId, quantity: qty }];
+    return [
+      ...cart,
+      {
+        productId,
+        quantity: qty,
+        ...(color === undefined ? {} : { color }),
+      },
+    ];
   }
 
   const quantity = cart[existingIndex].quantity + qty;
@@ -31,16 +38,22 @@ export function addItem(cart, productId, qty = MIN_QTY) {
   );
 }
 
-export function setQuantity(cart, productId, qty) {
+export function setQuantity(cart, productId, qty, color) {
   assertValidQuantity(qty);
 
   return cart.map((item) =>
-    item.productId === productId ? { ...item, quantity: qty } : item,
+    item.productId === productId && (color === undefined || item.color === color)
+      ? { ...item, quantity: qty }
+      : item,
   );
 }
 
-export function removeItem(cart, productId) {
-  return cart.filter((item) => item.productId !== productId);
+export function removeItem(cart, productId, color) {
+  return cart.filter(
+    (item) =>
+      item.productId !== productId ||
+      (color !== undefined && item.color !== color),
+  );
 }
 
 export function toLines(cart, products) {
@@ -57,6 +70,7 @@ export function toLines(cart, products) {
       name: product.name,
       price: product.price,
       qty: item.quantity,
+      color: item.color,
     };
   });
 }

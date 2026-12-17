@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#f5f2e8">
+    <title>마이페이지 | 바람상점</title>
+    <link rel="stylesheet" href="./style.css">
+    <script type="module" src="./mypage.js"></script>
+    <script type="module" src="./auth-ui.js"></script>
+  </head>
+  <body>
+    <header class="site-header">
+      <a class="brand" href="./" aria-label="바람상점 홈">바람상점<span class="brand-dot">.</span></a>
+      <p class="header-note">작은 물건이 건네는 기분 좋은 바람</p>
+      <nav class="site-nav" data-site-nav aria-label="회원 메뉴">
+        <a href="./favorites.html">찜 목록</a>
+        <a href="./login.html" data-guest-only>로그인</a>
+        <a href="./signup.html" data-guest-only>회원가입</a>
+        <a href="./mypage.html" data-member-only hidden>마이페이지</a>
+        <span data-user-label hidden></span>
+        <button type="button" data-logout hidden>로그아웃</button>
+      </nav>
+    </header>
+
+    <main class="content-main account-main">
+      <div class="page-heading">
+        <p class="eyebrow">MY BARAM</p>
+        <h1>마이페이지</h1>
+        <p id="account-greeting"></p>
+      </div>
+      <p class="status-message" id="account-message" role="status"></p>
+
+      <div class="account-grid">
+        <section class="checkout-panel">
+          <h2>회원 정보</h2>
+          <p id="account-username" class="checkout-note"></p>
+          <form id="profile-form" class="stacked-form">
+            <label for="profile-name">이름</label>
+            <input id="profile-name" name="name" maxlength="80" required>
+            <label for="profile-phone">연락처</label>
+            <input id="profile-phone" name="phone" type="tel" maxlength="30" required>
+            <label for="profile-address">주소</label>
+            <input id="profile-address" name="address" maxlength="200" required>
+            <p class="status-message" id="profile-message" role="status"></p>
+            <button type="submit">회원 정보 저장</button>
+          </form>
+
+          <h2 class="account-subheading">비밀번호 변경</h2>
+          <form id="password-form" class="stacked-form">
+            <label for="current-password">현재 비밀번호</label>
+            <input id="current-password" name="currentPassword" type="password" autocomplete="current-password" required>
+            <label for="new-password">새 비밀번호</label>
+            <input id="new-password" name="newPassword" type="password" minlength="8" maxlength="128" autocomplete="new-password" required>
+            <label for="new-password-confirm">새 비밀번호 확인</label>
+            <input id="new-password-confirm" name="newPasswordConfirm" type="password" minlength="8" maxlength="128" autocomplete="new-password" required>
+            <p class="status-message" id="password-message" role="status"></p>
+            <button type="submit">비밀번호 변경</button>
+          </form>
+        </section>
+
+        <section class="checkout-panel">
+          <h2>내 주문</h2>
+          <ul class="account-orders" id="account-orders"></ul>
+          <p id="orders-empty" class="empty-note" hidden>아직 로그인 상태에서 저장한 주문이 없습니다.</p>
+        </section>
+      </div>
+
+      <section class="checkout-panel account-section">
+        <div class="section-heading">
+          <h2>찜한 상품</h2>
+          <a href="./favorites.html">찜 목록 보기</a>
+        </div>
+        <ul class="favorite-products" id="account-favorites"></ul>
+        <p id="account-favorites-empty" class="empty-note" hidden>찜한 상품이 없습니다.</p>
+      </section>
+
+      <section class="checkout-panel account-section">
+        <h2>내 리뷰</h2>
+        <ul class="account-reviews" id="account-reviews"></ul>
+        <p id="account-reviews-empty" class="empty-note" hidden>작성한 리뷰가 없습니다.</p>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <a class="brand footer-brand" href="./">바람상점<span class="brand-dot">.</span></a>
+      <p>좋은 물건과 함께, 가벼운 하루를.</p>
+    </footer>
+  </body>
+</html>

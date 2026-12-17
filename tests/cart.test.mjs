@@ -9,6 +9,24 @@ test('같은 상품을 다시 담으면 수량이 더해짐', () => {
   assert.deepEqual(cart, [{ productId: 'P01', quantity: 2 }]);  
 });
 
+test('색상이 다르면 같은 상품도 장바구니에서 별도 항목으로 관리', () => {
+  const cart = addItem(
+    addItem([], 'P01', 1, '아이보리'),
+    'P01',
+    2,
+    '화이트',
+  );
+  const updated = setQuantity(cart, 'P01', 3, '아이보리');
+
+  assert.deepEqual(updated, [
+    { productId: 'P01', quantity: 3, color: '아이보리' },
+    { productId: 'P01', quantity: 2, color: '화이트' },
+  ]);
+  assert.deepEqual(removeItem(updated, 'P01', '화이트'), [
+    { productId: 'P01', quantity: 3, color: '아이보리' },
+  ]);
+});
+
 test('잘못된 수량 변경은 기존 장바구니를 바꾸지 않음', () => {  
   const cart = [{ productId: 'P01', quantity: 2 }];  
   assert.throws(() => setQuantity(cart, 'P01', -1), RangeError);   // 거절되어야 함  

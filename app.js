@@ -20,6 +20,8 @@ const cartActions = document.querySelector("#cart-actions");
 const formatPrice = new Intl.NumberFormat("ko-KR");
 const state = { cart: [] };
 const productCatalog = new Map();
+const favoriteIds = new Set();
+let currentUser = null;
 
 const productStyles = {
   P01: {
@@ -62,6 +64,12 @@ function createProductCard(product) {
     artwork.textContent = style.icon;
   }
 
+  const detailUrl = `./product.html?id=${encodeURIComponent(product.id)}`;
+  const artworkLink = document.createElement("a");
+  artworkLink.className = "product-art-link";
+  artworkLink.href = detailUrl;
+  artworkLink.append(artwork);
+
   const meta = document.createElement("div");
   meta.className = "product-meta";
 
@@ -73,6 +81,9 @@ function createProductCard(product) {
   const name = document.createElement("h3");
   name.className = "product-name";
   name.textContent = product.name;
+  const nameLink = document.createElement("a");
+  nameLink.href = detailUrl;
+  nameLink.append(name);
 
   const price = document.createElement("p");
   price.className = "product-price";
@@ -82,12 +93,53 @@ function createProductCard(product) {
   addButton.type = "button";
   addButton.textContent = `${product.name} 담기`;
   addButton.addEventListener("click", () => {
-    update(() => addItem(state.cart, product.id, 1));
+    update(() => addItem(state.cart, product.id, 1, product.options?.color?.[0]));
   });
 
-  details.append(id, name);
+  const favoriteButton = document.createElement("button");
+  favoriteButton.type = "button";
+  favoriteButton.className = "favorite-toggle";
+  favoriteButton.textContent = favoriteIds.has(product.id) ? "♥ 찜 취소" : "♡ 찜하기";
+  favoriteButton.setAttribute("aria-label", `${product.name} ${favoriteIds.has(product.id) ? "찜 취소" : "찜하기"}`);
+  favoriteButton.setAttribute("aria-pressed", String(favoriteIds.has(product.id)));
+  favoriteButton.addEventListener("click", async () => {
+    if (!currentUser) {
+      window.location.assign("./login.html");
+      return;
+    }
+
+    favoriteButton.disabled = true;
+    try {
+      const isFavorite = favoriteIds.has(product.id);
+      const response = isFavorite
+        ? await fetch(`/api/favorites/${encodeURIComponent(product.id)}`, { method: "DELETE" })
+        : await fetch("/api/favorites", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ productId: product.id }),
+          });
+      const result = await response.json();
+      if (!response.ok) {
+        throw new Error(result.error || "찜 목록을 변경하지 못했습니다.");
+      }
+      if (isFavorite) {
+        favoriteIds.delete(product.id);
+      } else {
+        favoriteIds.add(product.id);
+      }
+      favoriteButton.textContent = favoriteIds.has(product.id) ? "♥ 찜 취소" : "♡ 찜하기";
+      favoriteButton.setAttribute("aria-label", `${product.name} ${favoriteIds.has(product.id) ? "찜 취소" : "찜하기"}`);
+      favoriteButton.setAttribute("aria-pressed", String(favoriteIds.has(product.id)));
+    } catch (error) {
+      statusMessage.textContent = error.message || "찜 목록을 변경하지 못했습니다.";
+    } finally {
+      favoriteButton.disabled = false;
+    }
+  });
+
+  details.append(id, nameLink);
   meta.append(details, price);
-  card.append(artwork, meta, addButton);
+  card.append(artworkLink, meta, addButton, favoriteButton);
 
   const item = document.createElement("li");
   item.append(card);
@@ -99,7 +151,9 @@ function createCartLine(item) {
   const line = document.createElement("li");
 
   const name = document.createElement("span");
-  name.textContent = product.name;
+  name.textContent = item.color
+    ? `${product.name} · ${item.color}`
+    : product.name;
 
   const price = document.createElement("span");
   price.textContent = `${formatPrice.format(product.price)}원`;
@@ -107,7 +161,7 @@ function createCartLine(item) {
   const quantityId = `cart-quantity-${item.productId}`;
   const quantityLabel = document.createElement("label");
   quantityLabel.setAttribute("for", quantityId);
-  quantityLabel.textContent = `${product.name} 수량`;
+  quantityLabel.textContent = `${name.textContent} 수량`;
 
   const quantityInput = document.createElement("input");
   quantityInput.type = "number";
@@ -118,18 +172,27 @@ function createCartLine(item) {
   quantityInput.value = String(item.quantity);
   quantityInput.addEventListener("change", () => {
     const enteredQuantity = Number(quantityInput.value);
-    const quantity = Math.min(MAX_QTY, Math.max(MIN_QTY, enteredQuantity));
+    if (!Number.isFinite(enteredQuantity)) {
+      quantityInput.value = String(item.quantity);
+      statusMessage.textContent = "수량은 숫자로 입력해 주세요.";
+      return;
+    }
+
+    const quantity = Math.min(
+      MAX_QTY,
+      Math.max(MIN_QTY, Math.floor(enteredQuantity)),
+    );
     quantityInput.value = String(quantity);
     update(() =>
-      setQuantity(state.cart, item.productId, quantity),
+      setQuantity(state.cart, item.productId, quantity, item.color),
     );
   });
 
   const removeButton = document.createElement("button");
   removeButton.type = "button";
-  removeButton.textContent = `${product.name} 삭제`;
+  removeButton.textContent = `${name.textContent} 삭제`;
   removeButton.addEventListener("click", () => {
-    update(() => removeItem(state.cart, item.productId));
+    update(() => removeItem(state.cart, item.productId, item.color));
   });
 
   line.append(name, price, quantityLabel, quantityInput, removeButton);
@@ -210,6 +273,21 @@ async function showProducts() {
     );
     for (const product of originalProducts) {
       productCatalog.set(product.id, product);
+    }
+
+    const userResponse = await fetch("/api/auth/me");
+    if (userResponse.ok) {
+      const authResult = await userResponse.json();
+      currentUser = authResult.user ?? null;
+      if (currentUser) {
+        const favoritesResponse = await fetch("/api/favorites");
+        if (favoritesResponse.ok) {
+          const favoritesResult = await favoritesResponse.json();
+          for (const favorite of favoritesResult.favorites ?? []) {
+            favoriteIds.add(favorite.id);
+          }
+        }
+      }
     }
 
     const restored = loadCart(localStorage, originalProducts);

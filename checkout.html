@@ -12,6 +12,14 @@
     <header class="site-header">
       <a class="brand" href="./" aria-label="바람상점 홈">바람상점<span class="brand-dot">.</span></a>
       <p class="header-note">작은 물건이 건네는 기분 좋은 바람</p>
+      <nav class="site-nav" data-site-nav aria-label="회원 메뉴">
+        <a href="./favorites.html">찜 목록</a>
+        <a href="./login.html" data-guest-only>로그인</a>
+        <a href="./signup.html" data-guest-only>회원가입</a>
+        <a href="./mypage.html" data-member-only hidden>마이페이지</a>
+        <span data-user-label hidden></span>
+        <button type="button" data-logout hidden>로그아웃</button>
+      </nav>
     </header>
 
     <main class="checkout-main">
@@ -43,6 +51,19 @@
             <label for="customer-address">주소</label>
             <input id="customer-address" name="address" autocomplete="street-address" maxlength="200" required>
 
+            <fieldset class="payment-method">
+              <legend>결제 방법</legend>
+              <label class="payment-option" for="payment-card">
+                <input id="payment-card" name="paymentMethod" type="radio" value="card" required>
+                <span>카드 결제</span>
+              </label>
+              <label class="payment-option" for="payment-bank-transfer">
+                <input id="payment-bank-transfer" name="paymentMethod" type="radio" value="bank-transfer">
+                <span>무통장 입금 (현금)</span>
+              </label>
+              <p class="payment-note">결제 방식만 기록하며, 실제 결제나 송금은 진행되지 않습니다.</p>
+            </fieldset>
+
             <button type="submit">주문하기</button>
           </form>
           <p class="status-message" id="order-feedback" role="status"></p>
@@ -67,6 +88,7 @@
               <div><dt>이름</dt><dd id="confirmation-name"></dd></div>
               <div><dt>연락처</dt><dd id="confirmation-phone"></dd></div>
               <div><dt>주소</dt><dd id="confirmation-address"></dd></div>
+              <div><dt>결제 방법</dt><dd id="confirmation-payment-method"></dd></div>
             </dl>
           </section>
 
@@ -93,5 +115,6 @@
       <a class="brand footer-brand" href="./">바람상점<span class="brand-dot">.</span></a>
       <p>좋은 물건과 함께, 가벼운 하루를.</p>
     </footer>
+    <script type="module" src="./auth-ui.js"></script>
   </body>
 </html>

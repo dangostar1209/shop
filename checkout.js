@@ -14,6 +14,7 @@ const confirmationOrderId = document.querySelector("#confirmation-order-id");
 const confirmationName = document.querySelector("#confirmation-name");
 const confirmationPhone = document.querySelector("#confirmation-phone");
 const confirmationAddress = document.querySelector("#confirmation-address");
+const confirmationPaymentMethod = document.querySelector("#confirmation-payment-method");
 const confirmationItems = document.querySelector("#confirmation-items");
 const confirmationSubtotal = document.querySelector("#confirmation-subtotal");
 const confirmationShipping = document.querySelector("#confirmation-shipping");
@@ -34,7 +35,8 @@ function renderOrder(cart, products) {
     row.className = "checkout-item";
 
     const name = document.createElement("span");
-    name.textContent = `${product.name} × ${item.quantity}`;
+    name.textContent =
+      `${product.name}${item.color ? ` · ${item.color}` : ""} × ${item.quantity}`;
 
     const unitPrice = document.createElement("span");
     unitPrice.textContent = `${formatPrice.format(product.price)}원`;
@@ -58,13 +60,15 @@ function renderConfirmation(order) {
   confirmationName.textContent = order.customer.name;
   confirmationPhone.textContent = order.customer.phone;
   confirmationAddress.textContent = order.customer.address;
+  confirmationPaymentMethod.textContent = order.paymentMethod;
 
   const rows = order.items.map((item) => {
     const row = document.createElement("li");
     row.className = "checkout-item";
 
     const name = document.createElement("span");
-    name.textContent = `${item.name} × ${item.quantity}`;
+    name.textContent =
+      `${item.name}${item.color ? ` · ${item.color}` : ""} × ${item.quantity}`;
 
     const lineTotal = document.createElement("span");
     lineTotal.textContent = `${formatPrice.format(item.lineTotal)}원`;
@@ -129,6 +133,7 @@ orderForm.addEventListener("submit", async (event) => {
           phone: formData.get("phone"),
           address: formData.get("address"),
         },
+        paymentMethod: formData.get("paymentMethod"),
         items: checkoutCart,
       }),
     });

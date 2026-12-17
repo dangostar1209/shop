@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#f5f2e8">
+    <title>찜 목록 | 바람상점</title>
+    <link rel="stylesheet" href="./style.css">
+    <script type="module" src="./favorites.js"></script>
+    <script type="module" src="./auth-ui.js"></script>
+  </head>
+  <body>
+    <header class="site-header">
+      <a class="brand" href="./" aria-label="바람상점 홈">바람상점<span class="brand-dot">.</span></a>
+      <p class="header-note">작은 물건이 건네는 기분 좋은 바람</p>
+      <nav class="site-nav" data-site-nav aria-label="회원 메뉴">
+        <a href="./favorites.html">찜 목록</a>
+        <a href="./login.html" data-guest-only>로그인</a>
+        <a href="./signup.html" data-guest-only>회원가입</a>
+        <a href="./mypage.html" data-member-only hidden>마이페이지</a>
+        <span data-user-label hidden></span>
+        <button type="button" data-logout hidden>로그아웃</button>
+      </nav>
+    </header>
+
+    <main class="content-main">
+      <div class="page-heading">
+        <p class="eyebrow">YOUR FAVORITES</p>
+        <h1>찜 목록</h1>
+        <p>마음에 드는 물건을 모아 보세요.</p>
+      </div>
+      <p class="status-message" id="favorites-message" role="status"></p>
+      <ul class="favorite-products" id="favorites-list"></ul>
+      <a class="back-link" href="./">쇼핑 계속하기</a>
+    </main>
+
+    <footer class="site-footer">
+      <a class="brand footer-brand" href="./">바람상점<span class="brand-dot">.</span></a>
+      <p>좋은 물건과 함께, 가벼운 하루를.</p>
+    </footer>
+  </body>
+</html>

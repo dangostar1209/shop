@@ -198,7 +198,7 @@ test("검색 입력으로 원본 목록을 필터링하고 결과가 없으면 �
   search.value = "파우";
   search.dispatch("input");
   assert.equal(products.children.length, 1);
-  assert.equal(products.children[0].children[0].children[1].children[0].children[1].textContent, "파우치");
+  assert.equal(products.children[0].children[0].children[1].children[0].children[1].children[0].textContent, "파우치");
   assert.equal(message.textContent, "");
 
   search.value = "없는 상품";
@@ -264,6 +264,25 @@ test("상품 담기 버튼은 상품 정보를 표시하고 수량을 더한다"
     "소계 24,000원 · 배송비 3,000원 · 합계 27,000원",
   );
   assert.equal(message.textContent, "");
+});
+
+test("홈에서 상품을 바로 담으면 첫 번째 색상을 선택한다", async () => {
+  const { products, cart, storage } = await loadProducts({
+    ok: true,
+    json: async () => [{
+      id: "P01",
+      name: "머그컵",
+      price: 12000,
+      options: { color: ["아이보리", "화이트", "그레이"] },
+    }],
+  });
+
+  products.children[0].children[0].children[2].dispatch("click");
+
+  assert.deepEqual(JSON.parse(storage.get("baram-cart")), [
+    { productId: "P01", quantity: 1, color: "아이보리" },
+  ]);
+  assert.equal(cart.children[0].children[0].textContent, "머그컵 · 아이보리");
 });
 
 test("상품을 불러온 뒤 저장된 장바구니를 복원한다", async () => {
@@ -364,26 +383,25 @@ test("수량을 1~99 사이로 보정한다", async () => {
   assert.equal(message.textContent, "");
 });
 
-test("정수가 아닌 수량은 장바구니 상태를 유지하고 안내한다", async () => {
-  const { products, message, cart, storage } = await loadProducts({
+test("소수 수량 입력은 소수점 이하를 버리고 정수로 처리한다", async () => {
+  const { message, cart, storage } = await loadProducts({
     ok: true,
     json: async () => [{ id: "P01", name: "머그컵", price: 12000 }],
-  });
+  }, JSON.stringify([{ productId: "P01", quantity: 3 }]));
 
-  products.children[0].children[0].children[2].dispatch("click");
   cart.children[0].children[3].value = "1.5";
   cart.children[0].children[3].dispatch("change");
+  assert.equal(cart.children[0].children[3].value, "1");
 
-  assert.equal(
-    message.textContent,
-    "허용되지 않는 수량: 1.5 (1~99 사이의 정수만 입력할 수 있습니다)",
-  );
-  assert.equal(cart.children[0].children[3].value, "1.5");
-  assert.deepEqual(JSON.parse(storage.get("baram-cart")), [
-    { productId: "P01", quantity: 1 },
-  ]);
-
-  products.children[0].children[0].children[2].dispatch("click");
+  cart.children[0].children[3].value = "2.5";
+  cart.children[0].children[3].dispatch("change");
   assert.equal(cart.children[0].children[3].value, "2");
+
+  cart.children[0].children[3].value = "3.5";
+  cart.children[0].children[3].dispatch("change");
+  assert.equal(cart.children[0].children[3].value, "3");
+  assert.deepEqual(JSON.parse(storage.get("baram-cart")), [
+    { productId: "P01", quantity: 3 },
+  ]);
   assert.equal(message.textContent, "");
 });

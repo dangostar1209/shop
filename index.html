@@ -12,6 +12,14 @@
     <header class="site-header">
       <a class="brand" href="./" aria-label="바람상점 홈">바람상점<span class="brand-dot">.</span></a>
       <p class="header-note">작은 물건이 건네는 기분 좋은 바람</p>
+      <nav class="site-nav" data-site-nav aria-label="회원 메뉴">
+        <a href="./favorites.html">찜 목록</a>
+        <a href="./login.html" data-guest-only>로그인</a>
+        <a href="./signup.html" data-guest-only>회원가입</a>
+        <a href="./mypage.html" data-member-only hidden>마이페이지</a>
+        <span data-user-label hidden></span>
+        <button type="button" data-logout hidden>로그아웃</button>
+      </nav>
     </header>
 
     <main>
@@ -50,5 +58,6 @@
       <a class="brand footer-brand" href="./">바람상점<span class="brand-dot">.</span></a>
       <p>좋은 물건과 함께, 가벼운 하루를.</p>
     </footer>
+    <script type="module" src="./auth-ui.js"></script>
   </body>
 </html>

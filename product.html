@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#f5f2e8">
+    <title>상품 상세 | 바람상점</title>
+    <link rel="stylesheet" href="./style.css">
+    <script type="module" src="./product.js"></script>
+    <script type="module" src="./auth-ui.js"></script>
+  </head>
+  <body>
+    <header class="site-header">
+      <a class="brand" href="./" aria-label="바람상점 홈">바람상점<span class="brand-dot">.</span></a>
+      <p class="header-note">작은 물건이 건네는 기분 좋은 바람</p>
+      <nav class="site-nav" data-site-nav aria-label="회원 메뉴">
+        <a href="./favorites.html">찜 목록</a>
+        <a href="./login.html" data-guest-only>로그인</a>
+        <a href="./signup.html" data-guest-only>회원가입</a>
+        <a href="./mypage.html" data-member-only hidden>마이페이지</a>
+        <span data-user-label hidden></span>
+        <button type="button" data-logout hidden>로그아웃</button>
+      </nav>
+    </header>
+
+    <main class="content-main product-main">
+      <p class="status-message" id="product-message" role="status">상품 정보를 불러오는 중입니다.</p>
+      <article class="product-detail checkout-panel" id="product-detail" hidden>
+        <div class="product-detail-grid">
+          <div class="product-detail-art" id="product-art"></div>
+          <div class="product-detail-info">
+            <p class="product-id" id="product-id"></p>
+            <h1 id="product-name"></h1>
+            <p class="product-detail-price" id="product-price"></p>
+            <p class="product-description" id="product-description"></p>
+            <div class="product-option-note">
+              <h2>상품 옵션</h2>
+              <label id="color-option-label" for="color-option">색상</label>
+              <select id="color-option"></select>
+              <p id="no-product-options" hidden>현재 등록된 선택 옵션이 없습니다.</p>
+            </div>
+            <label for="detail-quantity">수량</label>
+            <input id="detail-quantity" type="number" min="1" max="99" step="1" value="1">
+            <p class="status-message" id="detail-message" role="status"></p>
+            <div class="product-detail-actions">
+              <button type="button" id="add-to-cart">장바구니 담기</button>
+              <button type="button" id="buy-now">바로 구매하기</button>
+              <button type="button" class="favorite-toggle" id="detail-favorite">♡ 찜하기</button>
+            </div>
+          </div>
+        </div>
+
+        <section class="product-reviews" aria-labelledby="reviews-title">
+          <div class="section-heading">
+            <h2 id="reviews-title">상품 리뷰</h2>
+            <p id="review-summary"></p>
+          </div>
+          <p class="status-message" id="review-message" role="status"></p>
+          <ul class="review-list" id="review-list"></ul>
+          <p id="review-empty" hidden>아직 등록된 리뷰가 없습니다.</p>
+          <p id="review-access" class="checkout-note"></p>
+          <form id="review-form" class="review-form" hidden>
+            <fieldset class="rating-fieldset">
+              <legend>별점</legend>
+              <label><input type="radio" name="rating" value="5" required> 5점</label>
+              <label><input type="radio" name="rating" value="4"> 4점</label>
+              <label><input type="radio" name="rating" value="3"> 3점</label>
+              <label><input type="radio" name="rating" value="2"> 2점</label>
+              <label><input type="radio" name="rating" value="1"> 1점</label>
+            </fieldset>
+            <label for="review-body">리뷰 내용</label>
+            <textarea id="review-body" name="body" maxlength="1000" required></textarea>
+            <button type="submit">리뷰 등록</button>
+          </form>
+        </section>
+      </article>
+    </main>
+
+    <footer class="site-footer">
+      <a class="brand footer-brand" href="./">바람상점<span class="brand-dot">.</span></a>
+      <p>좋은 물건과 함께, 가벼운 하루를.</p>
+    </footer>
+  </body>
+</html>
