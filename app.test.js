@@ -60,6 +60,7 @@ async function loadProducts(response, storedCart) {
   const reset = new MockElement("button");
   const cart = new MockElement("ul");
   const summary = new MockElement("p");
+  const cartActions = new MockElement("div");
   const storage = new Map();
   if (storedCart !== undefined) {
     storage.set("baram-cart", storedCart);
@@ -79,6 +80,7 @@ async function loadProducts(response, storedCart) {
     "#reset": reset,
     "#cart": cart,
     "#summary": summary,
+    "#cart-actions": cartActions,
   };
   const context = {
     document: {
@@ -114,7 +116,16 @@ async function loadProducts(response, storedCart) {
   vm.runInContext(appLogic, context);
   await context.showProducts();
 
-  return { products, message, search, reset, cart, summary, storage };
+  return {
+    products,
+    message,
+    search,
+    reset,
+    cart,
+    summary,
+    cartActions,
+    storage,
+  };
 }
 
 test("불러온 상품을 표시하고 상품명 담기 버튼을 만든다", async () => {
@@ -314,6 +325,23 @@ test("수량 입력을 숫자로 변경하고 삭제하면 빈 장바구니를 �
   cart.children[0].children[4].dispatch("click");
   assert.equal(cart.children.length, 0);
   assert.equal(summary.textContent, "장바구니가 비어 있습니다.");
+});
+
+test("장바구니가 비었을 때 숨기고 상품이 있으면 주문 링크를 보여준다", async () => {
+  const { products, cart, cartActions } = await loadProducts({
+    ok: true,
+    json: async () => [{ id: "P01", name: "머그컵", price: 12000 }],
+  });
+
+  assert.equal(cartActions.children.length, 0);
+
+  products.children[0].children[0].children[2].dispatch("click");
+  assert.equal(cartActions.children.length, 1);
+  assert.equal(cartActions.children[0].textContent, "주문하기");
+  assert.equal(cartActions.children[0].href, "./checkout.html");
+
+  cart.children[0].children[4].dispatch("click");
+  assert.equal(cartActions.children.length, 0);
 });
 
 test("수량을 1~99 사이로 보정한다", async () => {

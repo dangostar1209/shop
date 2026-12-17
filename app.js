@@ -16,6 +16,7 @@ const searchInput = document.querySelector("#search");
 const resetButton = document.querySelector("#reset");
 const cartList = document.querySelector("#cart");
 const summary = document.querySelector("#summary");
+const cartActions = document.querySelector("#cart-actions");
 const formatPrice = new Intl.NumberFormat("ko-KR");
 const state = { cart: [] };
 const productCatalog = new Map();
@@ -145,6 +146,15 @@ function renderCart() {
         `합계 ${formatPrice.format(totals.payable)}원`,
       ].join(" · ")
     : "장바구니가 비어 있습니다.";
+
+  cartActions.replaceChildren();
+  if (state.cart.length) {
+    const checkoutLink = document.createElement("a");
+    checkoutLink.href = "./checkout.html";
+    checkoutLink.className = "checkout-link";
+    checkoutLink.textContent = "주문하기";
+    cartActions.append(checkoutLink);
+  }
 }
 
 function update(change) {

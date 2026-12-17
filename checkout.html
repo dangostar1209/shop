@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#f5f2e8">
+    <title>주문서 | 바람상점</title>
+    <link rel="stylesheet" href="./style.css">
+    <script type="module" src="./checkout.js"></script>
+  </head>
+  <body>
+    <header class="site-header">
+      <a class="brand" href="./" aria-label="바람상점 홈">바람상점<span class="brand-dot">.</span></a>
+      <p class="header-note">작은 물건이 건네는 기분 좋은 바람</p>
+    </header>
+
+    <main class="checkout-main">
+      <div class="checkout-heading">
+        <p class="eyebrow">YOUR ORDER</p>
+        <h1 id="checkout-title">주문서</h1>
+        <p id="checkout-subtitle">주문 상품과 금액을 확인해 주세요.</p>
+      </div>
+
+      <p class="status-message" id="checkout-message" role="status"></p>
+
+      <div class="checkout-grid">
+        <section class="checkout-panel" aria-labelledby="checkout-items-title">
+          <h2 id="checkout-items-title">주문 상품</h2>
+          <ul class="checkout-items" id="checkout-items"></ul>
+          <p id="checkout-totals"></p>
+        </section>
+
+        <section class="checkout-panel" aria-labelledby="customer-title">
+          <h2 id="customer-title">주문자 정보</h2>
+          <p class="checkout-note">학습용 로컬 서버에 주문 정보가 저장됩니다. 실제 개인정보 대신 테스트용 정보를 입력해 주세요.</p>
+          <form id="order-form" autocomplete="off" hidden>
+            <label for="customer-name">이름</label>
+            <input id="customer-name" name="name" autocomplete="name" maxlength="80" required>
+
+            <label for="customer-phone">연락처</label>
+            <input id="customer-phone" name="phone" type="tel" autocomplete="tel" maxlength="30" required>
+
+            <label for="customer-address">주소</label>
+            <input id="customer-address" name="address" autocomplete="street-address" maxlength="200" required>
+
+            <button type="submit">주문하기</button>
+          </form>
+          <p class="status-message" id="order-feedback" role="status"></p>
+          <a class="back-link" href="./">쇼핑 계속하기</a>
+        </section>
+      </div>
+
+      <section
+        class="order-confirmation checkout-panel"
+        id="order-confirmation"
+        aria-labelledby="confirmation-title"
+        hidden
+      >
+        <p class="eyebrow">ORDER COMPLETE</p>
+        <h2 id="confirmation-title">주문이 완료되었습니다</h2>
+        <p class="confirmation-order-id" id="confirmation-order-id"></p>
+
+        <div class="confirmation-grid">
+          <section class="confirmation-section" aria-labelledby="confirmation-customer-title">
+            <h3 id="confirmation-customer-title">주문자 정보</h3>
+            <dl class="confirmation-details">
+              <div><dt>이름</dt><dd id="confirmation-name"></dd></div>
+              <div><dt>연락처</dt><dd id="confirmation-phone"></dd></div>
+              <div><dt>주소</dt><dd id="confirmation-address"></dd></div>
+            </dl>
+          </section>
+
+          <section class="confirmation-section" aria-labelledby="confirmation-items-title">
+            <h3 id="confirmation-items-title">주문 목록</h3>
+            <ul class="checkout-items" id="confirmation-items"></ul>
+            <dl class="confirmation-totals">
+              <div><dt>상품 금액</dt><dd id="confirmation-subtotal"></dd></div>
+              <div><dt>배송비</dt><dd id="confirmation-shipping"></dd></div>
+              <div class="confirmation-grand-total">
+                <dt>합계</dt>
+                <dd id="confirmation-payable"></dd>
+              </div>
+            </dl>
+          </section>
+        </div>
+
+        <p class="status-message" id="confirmation-note" role="status"></p>
+        <a class="back-link" href="./">쇼핑 계속하기</a>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <a class="brand footer-brand" href="./">바람상점<span class="brand-dot">.</span></a>
+      <p>좋은 물건과 함께, 가벼운 하루를.</p>
+    </footer>
+  </body>
+</html>
