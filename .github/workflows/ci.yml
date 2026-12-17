@@ -24,7 +24,7 @@ jobs:
       id-token: write                      # 배포 요청 신원 확인
     environment:
       name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}   # 배포 주소 표시
+      url: ${{ steps.deployment.outputs.page_url || steps.deployment_retry.outputs.page_url }}
     steps:
       - uses: actions/checkout@v6
       - uses: actions/configure-pages@v5
@@ -33,3 +33,11 @@ jobs:
           path: .                          # 저장소 맨 위 폴더
       - id: deployment
         uses: actions/deploy-pages@v4      # 실제 배포
+        continue-on-error: true
+      - name: Wait before retrying Pages deployment
+        if: steps.deployment.outcome == 'failure'
+        run: sleep 10
+      - name: Retry Pages deployment once
+        id: deployment_retry
+        if: steps.deployment.outcome == 'failure'
+        uses: actions/deploy-pages@v4
