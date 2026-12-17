@@ -350,7 +350,7 @@ test("정수가 아닌 수량은 장바구니 상태를 유지하고 안내한�
     message.textContent,
     "허용되지 않는 수량: 1.5 (1~99 사이의 정수만 입력할 수 있습니다)",
   );
-  assert.equal(cart.children[0].children[3].value, "1.5");
+  assert.equal(cart.children[0].children[3].value, "1");
   assert.deepEqual(JSON.parse(storage.get("baram-cart")), [
     { productId: "P01", quantity: 1 },
   ]);
