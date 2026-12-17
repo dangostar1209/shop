@@ -1,6 +1,6 @@
 name: CI/CD
 
-on: [push, pull_request]
+on: [push, pull_request, workflow_dispatch]
 
 jobs:
   # 1단계 CI: 자동 테스트
@@ -16,7 +16,7 @@ jobs:
   # 2단계 CD: 테스트를 통과하면 배포
   deploy:
     needs: test                            # test가 성공해야 실행
-    if: github.event_name == 'push' && github.ref == 'refs/heads/main'   # main에 push할 때만
+    if: (github.event_name == 'push' || github.event_name == 'workflow_dispatch') && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     permissions:
       contents: read                       # 코드 읽기
