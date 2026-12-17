@@ -314,6 +314,18 @@ test("잘못된 주문을 거절하고 로컬 회원 페이지를 제공한다",
   const pageResponse = await fetch(`${baseUrl}/signup.html`);
   assert.equal(pageResponse.status, 200);
   assert.match(await pageResponse.text(), /회원가입/);
+  const whiteNotebookImage = await fetch(`${baseUrl}/images/products/notebook-white.png`);
+  const grayNotebookImage = await fetch(`${baseUrl}/images/products/notebook-gray.png`);
+  const whiteMugImage = await fetch(`${baseUrl}/images/products/mug-white.png`);
+  const grayMugImage = await fetch(`${baseUrl}/images/products/mug-gray.png`);
+  const whitePouchImage = await fetch(`${baseUrl}/images/products/pouch-white.png`);
+  const ivoryPouchImage = await fetch(`${baseUrl}/images/products/pouch-ivory.png`);
+  assert.equal(whiteNotebookImage.status, 200);
+  assert.equal(grayNotebookImage.status, 200);
+  assert.equal(whiteMugImage.status, 200);
+  assert.equal(grayMugImage.status, 200);
+  assert.equal(whitePouchImage.status, 200);
+  assert.equal(ivoryPouchImage.status, 200);
 
   const privateFileResponse = await fetch(`${baseUrl}/data/orders.json`);
   assert.equal(privateFileResponse.status, 404);

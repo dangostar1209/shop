@@ -45,8 +45,14 @@
 | `images/notebook.png` | 노트 상품 이미지 파일입니다. 현재 화면 코드에서 직접 참조되는지는 확인되지 않았습니다. |
 | `images/pouch.png` | 파우치 상품 이미지 파일입니다. 현재 화면 코드에서 직접 참조되는지는 확인되지 않았습니다. |
 | `images/products/mug.png` | 상품 목록에서 사용하는 머그컵 이미지입니다. |
+| `images/products/mug-white.png` | 머그컵 상세에서 화이트를 선택했을 때 표시하는 이미지입니다. |
+| `images/products/mug-gray.png` | 머그컵 상세에서 그레이를 선택했을 때 표시하는 이미지입니다. |
 | `images/products/notebook.png` | 상품 목록에서 사용하는 노트 이미지입니다. |
+| `images/products/notebook-white.png` | 노트 상세에서 화이트를 선택했을 때 표시하는 이미지입니다. |
+| `images/products/notebook-gray.png` | 노트 상세에서 그레이를 선택했을 때 표시하는 이미지입니다. |
 | `images/products/pouch.png` | 상품 목록에서 사용하는 파우치 이미지입니다. |
+| `images/products/pouch-white.png` | 파우치 상세에서 화이트를 선택했을 때 표시하는 이미지입니다. |
+| `images/products/pouch-ivory.png` | 파우치 상세에서 아이보리를 선택했을 때 표시하는 이미지입니다. |
 | `docs/비밀값_점검표.md` | 저장소의 비밀값 점검 내용을 기록합니다. |
 | `docs/장애보고서_v2.md` | v2 수량 입력 장애와 확인·조치 기록을 정리합니다. |
 

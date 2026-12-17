@@ -33,6 +33,35 @@ const productImages = {
   P02: ["./images/products/pouch.png", "파우치 사진"],
   P03: ["./images/products/notebook.png", "노트 사진"],
 };
+const productColorImages = {
+  P01: {
+    아이보리: ["./images/products/mug.png", "아이보리 머그컵 사진"],
+    화이트: ["./images/products/mug-white.png", "화이트 머그컵 사진"],
+    그레이: ["./images/products/mug-gray.png", "그레이 머그컵 사진"],
+  },
+  P02: {
+    아이보리: ["./images/products/pouch-ivory.png", "아이보리 파우치 사진"],
+    화이트: ["./images/products/pouch-white.png", "화이트 파우치 사진"],
+  },
+  P03: {
+    아이보리: ["./images/products/notebook.png", "아이보리 노트 사진"],
+    화이트: ["./images/products/notebook-white.png", "화이트 노트 사진"],
+    그레이: ["./images/products/notebook-gray.png", "그레이 노트 사진"],
+  },
+};
+
+function updateProductImage() {
+  const imageInfo =
+    productColorImages[product.id]?.[colorOption.value] ?? productImages[product.id];
+  if (!imageInfo) {
+    return;
+  }
+
+  const image = document.createElement("img");
+  image.src = imageInfo[0];
+  image.alt = imageInfo[1];
+  productArt.replaceChildren(image);
+}
 
 function updateFavoriteLabel() {
   favoriteButton.textContent = isFavorite ? "♥ 찜 취소" : "♡ 찜하기";
@@ -189,13 +218,7 @@ async function showProduct() {
     colorOption.hidden = colors.length === 0;
     colorOptionLabel.hidden = colors.length === 0;
     noProductOptions.hidden = colors.length > 0;
-    const imageInfo = productImages[product.id];
-    if (imageInfo) {
-      const image = document.createElement("img");
-      image.src = imageInfo[0];
-      image.alt = imageInfo[1];
-      productArt.replaceChildren(image);
-    }
+    updateProductImage();
 
     if (loggedIn) {
       const favoritesResponse = await apiFetch("/api/favorites");
@@ -220,6 +243,7 @@ async function showProduct() {
 
 document.querySelector("#add-to-cart").addEventListener("click", () => addToCart(false));
 document.querySelector("#buy-now").addEventListener("click", () => addToCart(true));
+colorOption.addEventListener("change", updateProductImage);
 favoriteButton.addEventListener("click", toggleFavorite);
 reviewForm.addEventListener("submit", async (event) => {
   event.preventDefault();

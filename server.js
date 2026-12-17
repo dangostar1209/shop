@@ -47,8 +47,14 @@ const PUBLIC_ASSETS = new Set([
   "images/notebook.png",
   "images/pouch.png",
   "images/products/mug.png",
+  "images/products/mug-white.png",
+  "images/products/mug-gray.png",
   "images/products/notebook.png",
+  "images/products/notebook-white.png",
+  "images/products/notebook-gray.png",
   "images/products/pouch.png",
+  "images/products/pouch-white.png",
+  "images/products/pouch-ivory.png",
 ]);
 const CONTENT_TYPES = new Map([
   [".html", "text/html; charset=utf-8"],
