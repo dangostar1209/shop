@@ -96,12 +96,6 @@ async function loadProducts(response, storedCart) {
       }
       return response;
     },
-    apiFetch: async () => {
-      if (response instanceof Error) {
-        throw response;
-      }
-      return response;
-    },
     removeItem,
     setQuantity,
     summarize,
@@ -132,7 +126,7 @@ async function loadProducts(response, storedCart) {
   };
 }
 
-test("상품 카드에 바로 담기 버튼 대신 상품 상세 링크를 표시한다", async () => {
+test("상품 카드에는 바로 동작 버튼 없이 상품 상세 링크만 제공한다", async () => {
   const { products, message } = await loadProducts({
     ok: true,
     json: async () => [
@@ -146,14 +140,10 @@ test("상품 카드에 바로 담기 버튼 대신 상품 상세 링크를 표�
   assert.equal(products.children.length, 2);
   for (const [index, productId] of ["P01", "P02"].entries()) {
     const card = products.children[index].children[0];
-    assert.equal(card.children.length, 3);
+    assert.equal(card.children.length, 2);
     assert.equal(card.children[0].href, `./product.html?id=${productId}`);
     assert.equal(card.children[1].children[0].children[1].href, `./product.html?id=${productId}`);
-    assert.equal(
-      card.children.some((child) => child.tagName === "button" && child.textContent.includes("담기")),
-      false,
-    );
-    assert.equal(card.children[2].textContent, "♡ 찜하기");
+    assert.equal(card.children.some((child) => child.tagName === "button"), false);
   }
   assert.equal(message.textContent, "");
 });

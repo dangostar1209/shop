@@ -5,7 +5,6 @@ import {
   setQuantity,
   summarize,
 } from "./cart.js";
-import { apiFetch } from "./api.js";
 import { filterProducts } from "./search.js";
 import { loadCart, saveCart } from "./storage.js";
 
@@ -20,8 +19,6 @@ const cartActions = document.querySelector("#cart-actions");
 const formatPrice = new Intl.NumberFormat("ko-KR");
 const state = { cart: [] };
 const productCatalog = new Map();
-const favoriteIds = new Set();
-let currentUser = null;
 
 const productStyles = {
   P01: {
@@ -89,50 +86,9 @@ function createProductCard(product) {
   price.className = "product-price";
   price.textContent = `${formatPrice.format(product.price)}원`;
 
-  const favoriteButton = document.createElement("button");
-  favoriteButton.type = "button";
-  favoriteButton.className = "favorite-toggle";
-  favoriteButton.textContent = favoriteIds.has(product.id) ? "♥ 찜 취소" : "♡ 찜하기";
-  favoriteButton.setAttribute("aria-label", `${product.name} ${favoriteIds.has(product.id) ? "찜 취소" : "찜하기"}`);
-  favoriteButton.setAttribute("aria-pressed", String(favoriteIds.has(product.id)));
-  favoriteButton.addEventListener("click", async () => {
-    if (!currentUser) {
-      window.location.assign("./login.html");
-      return;
-    }
-
-    favoriteButton.disabled = true;
-    try {
-      const isFavorite = favoriteIds.has(product.id);
-      const response = isFavorite
-        ? await apiFetch(`/api/favorites/${encodeURIComponent(product.id)}`, { method: "DELETE" })
-        : await apiFetch("/api/favorites", {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ productId: product.id }),
-          });
-      const result = await response.json();
-      if (!response.ok) {
-        throw new Error(result.error || "찜 목록을 변경하지 못했습니다.");
-      }
-      if (isFavorite) {
-        favoriteIds.delete(product.id);
-      } else {
-        favoriteIds.add(product.id);
-      }
-      favoriteButton.textContent = favoriteIds.has(product.id) ? "♥ 찜 취소" : "♡ 찜하기";
-      favoriteButton.setAttribute("aria-label", `${product.name} ${favoriteIds.has(product.id) ? "찜 취소" : "찜하기"}`);
-      favoriteButton.setAttribute("aria-pressed", String(favoriteIds.has(product.id)));
-    } catch (error) {
-      statusMessage.textContent = error.message || "찜 목록을 변경하지 못했습니다.";
-    } finally {
-      favoriteButton.disabled = false;
-    }
-  });
-
   details.append(id, nameLink);
   meta.append(details, price);
-  card.append(artworkLink, meta, favoriteButton);
+  card.append(artworkLink, meta);
 
   const item = document.createElement("li");
   item.append(card);
@@ -266,21 +222,6 @@ async function showProducts() {
     );
     for (const product of originalProducts) {
       productCatalog.set(product.id, product);
-    }
-
-    const userResponse = await apiFetch("/api/auth/me");
-    if (userResponse.ok) {
-      const authResult = await userResponse.json();
-      currentUser = authResult.user ?? null;
-      if (currentUser) {
-        const favoritesResponse = await apiFetch("/api/favorites");
-        if (favoritesResponse.ok) {
-          const favoritesResult = await favoritesResponse.json();
-          for (const favorite of favoritesResult.favorites ?? []) {
-            favoriteIds.add(favorite.id);
-          }
-        }
-      }
     }
 
     const restored = loadCart(localStorage, originalProducts);
